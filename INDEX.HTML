@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMARTCLINIC – Portal Dokter</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal:       #0D9488;
+    --teal-light: #14B8A6;
+    --teal-pale:  #CCFBF1;
+    --teal-dark:  #0F766E;
+    --navy:       #0C1A2E;
+    --slate:      #334155;
+    --muted:      #64748B;
+    --border:     #E2EDF5;
+    --bg:         #F4F9FB;
+    --white:      #FFFFFF;
+    --success:    #10B981;
+    --warning:    #F59E0B;
+    --danger:     #EF4444;
+    --blue:       #2563EB;
+    --blue-pale:  #EFF6FF;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--navy);overflow-x:hidden;}
+
+  /* ── SIDEBAR LAYOUT ── */
+  .shell{display:flex;min-height:100vh;}
+
+  .sidebar{
+    width:240px;flex-shrink:0;
+    background:var(--navy);
+    display:flex;flex-direction:column;
+    position:fixed;top:0;left:0;height:100vh;
+    z-index:50;
+  }
+  .sb-logo{
+    padding:24px 24px 20px;
+    border-bottom:1px solid rgba(255,255,255,.07);
+  }
+  .sb-logo-text{
+    font-family:'Playfair Display',serif;
+    font-size:20px;font-weight:700;color:#fff;
+  }
+  .sb-logo-text span{color:#2DD4BF;}
+  .sb-role{
+    font-size:11px;font-weight:700;
+    color:rgba(255,255,255,.4);
+    text-transform:uppercase;letter-spacing:1px;
+    margin-top:3px;
+  }
+
+  .sb-profile{
+    margin:16px 16px 0;
+    background:rgba(255,255,255,.06);
+    border-radius:12px;padding:14px;
+    display:flex;align-items:center;gap:10px;
+    border:1px solid rgba(255,255,255,.08);
+  }
+  .sb-ava{
+    width:42px;height:42px;border-radius:50%;
+    background:var(--teal);display:flex;align-items:center;justify-content:center;
+    font-size:15px;font-weight:800;color:#fff;flex-shrink:0;
+  }
+  .sb-name{font-size:13px;font-weight:800;color:#fff;}
+  .sb-spec{font-size:11px;color:rgba(255,255,255,.5);}
+  .sb-online{font-size:10px;font-weight:700;color:#4ADE80;margin-top:2px;}
+
+  .sb-nav{flex:1;padding:16px 12px;overflow-y:auto;}
+  .sb-section{
+    font-size:10px;font-weight:800;color:rgba(255,255,255,.3);
+    text-transform:uppercase;letter-spacing:1.2px;
+    padding:0 12px;margin:14px 0 6px;
+  }
+  .sb-item{
+    display:flex;align-items:center;gap:10px;
+    padding:10px 12px;border-radius:10px;
+    font-size:13px;font-weight:700;color:rgba(255,255,255,.55);
+    cursor:pointer;transition:all .15s;margin-bottom:2px;
+  }
+  .sb-item:hover{background:rgba(255,255,255,.07);color:#fff;}
+  .sb-item.active{background:var(--teal);color:#fff;box-shadow:0 4px 14px rgba(13,148,136,.35);}
+  .sb-item .ic{font-size:17px;width:22px;text-align:center;}
+  .sb-badge{
+    margin-left:auto;background:var(--danger);color:#fff;
+    font-size:10px;font-weight:800;
+    padding:2px 7px;border-radius:99px;
+  }
+
+  .sb-bottom{padding:16px;border-top:1px solid rgba(255,255,255,.07);}
+  .sb-logout{
+    display:flex;align-items:center;gap:8px;
+    padding:10px 12px;border-radius:10px;
+    font-size:13px;font-weight:700;color:rgba(255,255,255,.4);
+    cursor:pointer;transition:all .15s;
+  }
+  .sb-logout:hover{background:rgba(239,68,68,.12);color:#FCA5A5;}
+
+  /* ── MAIN AREA ── */
+  .main{margin-left:240px;flex:1;display:flex;flex-direction:column;min-height:100vh;}
+
+  .topbar{
+    background:var(--white);
+    padding:0 32px;height:64px;
+    display:flex;align-items:center;justify-content:space-between;
+    border-bottom:1px solid var(--border);
+    position:sticky;top:0;z-index:40;
+  }
+  .topbar-left h3{font-size:17px;font-weight:800;color:var(--navy);}
+  .topbar-left p{font-size:12px;color:var(--muted);}
+  .topbar-right{display:flex;align-items:center;gap:12px;}
+  .tb-btn{
+    width:38px;height:38px;border-radius:10px;
+    border:1px solid var(--border);background:var(--white);
+    display:flex;align-items:center;justify-content:center;
+    font-size:17px;cursor:pointer;transition:all .15s;position:relative;
+  }
+  .tb-btn:hover{background:var(--bg);}
+  .tb-dot{position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--danger);border:2px solid #fff;}
+  .tb-profile{
+    display:flex;align-items:center;gap:8px;
+    padding:6px 12px 6px 8px;
+    border-radius:10px;border:1px solid var(--border);
+    cursor:pointer;transition:background .15s;
+  }
+  .tb-profile:hover{background:var(--bg);}
+  .tb-ava{width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;}
+  .tb-name{font-size:13px;font-weight:700;color:var(--navy);}
+
+  .content{padding:28px 32px;flex:1;}
+
+  /* ── PAGE SYSTEM ── */
+  .page{display:none;}
+  .page.active{display:block;}
+
+  /* ── CARDS ── */
+  .card{background:var(--white);border-radius:14px;border:1px solid var(--border);padding:22px;}
+  .card-sm{padding:16px 18px;}
+  .card-title{font-size:14px;font-weight:800;color:var(--navy);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;}
+
+  /* ── STAT CARDS ── */
+  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+  .stat-card{
+    background:var(--white);border-radius:14px;border:1px solid var(--border);
+    padding:18px 20px;display:flex;align-items:center;gap:14px;
+  }
+  .stat-ic{
+    width:50px;height:50px;border-radius:14px;
+    display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;
+  }
+  .ic-teal{background:var(--teal-pale);}
+  .ic-blue{background:#DBEAFE;}
+  .ic-amber{background:#FEF3C7;}
+  .ic-green{background:#D1FAE5;}
+  .ic-red{background:#FEE2E2;}
+  .stat-num{font-size:26px;font-weight:900;color:var(--navy);line-height:1;}
+  .stat-lbl{font-size:11px;color:var(--muted);font-weight:700;margin-top:3px;}
+  .stat-delta{font-size:11px;font-weight:700;margin-top:4px;}
+  .up{color:var(--success);}
+  .dn{color:var(--danger);}
+
+  /* ── GRID HELPERS ── */
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+  .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+
+  /* ── BADGE ── */
+  .badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:800;}
+  .b-success{background:#D1FAE5;color:#065F46;}
+  .b-warning{background:#FEF3C7;color:#92400E;}
+  .b-info{background:#DBEAFE;color:#1E40AF;}
+  .b-danger{background:#FEE2E2;color:#991B1B;}
+  .b-teal{background:var(--teal-pale);color:var(--teal-dark);}
+  .b-muted{background:var(--bg);color:var(--muted);}
+
+  /* ── BUTTONS ── */
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;border:none;font-family:'Nunito',sans-serif;transition:all .18s;}
+  .btn-primary{background:var(--teal);color:#fff;box-shadow:0 3px 10px rgba(13,148,136,.25);}
+  .btn-primary:hover{background:var(--teal-dark);}
+  .btn-outline{background:transparent;border:2px solid var(--border);color:var(--slate);}
+  .btn-outline:hover{border-color:var(--teal);color:var(--teal);}
+  .btn-sm{padding:6px 13px;font-size:12px;}
+  .btn-danger{background:var(--danger);color:#fff;}
+
+  /* ── TABLE ── */
+  .tbl{width:100%;border-collapse:collapse;font-size:13px;}
+  .tbl th{background:var(--bg);padding:11px 14px;text-align:left;font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);}
+  .tbl td{padding:13px 14px;border-bottom:1px solid var(--border);color:var(--slate);vertical-align:middle;}
+  .tbl tr:last-child td{border-bottom:none;}
+  .tbl tr:hover td{background:var(--bg);}
+
+  /* ── FORM ── */
+  .form-group{margin-bottom:16px;}
+  .form-label{display:block;font-size:11px;font-weight:800;color:var(--slate);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+  .form-control{width:100%;padding:10px 14px;border:2px solid var(--border);border-radius:9px;font-size:13px;font-family:'Nunito',sans-serif;color:var(--navy);outline:none;transition:border-color .18s;background:var(--white);}
+  .form-control:focus{border-color:var(--teal);}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
+  /* ── CHAT ── */
+  .chat-shell{display:flex;height:560px;border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+  .chat-list{width:260px;flex-shrink:0;background:var(--white);border-right:1px solid var(--border);display:flex;flex-direction:column;}
+  .chat-list-head{padding:14px 16px;border-bottom:1px solid var(--border);}
+  .chat-list-head h4{font-size:14px;font-weight:800;color:var(--navy);}
+  .chat-contact{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s;}
+  .chat-contact:hover{background:var(--bg);}
+  .chat-contact.active{background:var(--teal-pale);border-left:3px solid var(--teal);}
+  .c-ava{width:38px;height:38px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .c-name{font-size:13px;font-weight:800;color:var(--navy);}
+  .c-preview{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px;}
+  .c-time{font-size:10px;color:var(--muted);margin-left:auto;flex-shrink:0;}
+  .unread-dot{width:8px;height:8px;border-radius:50%;background:var(--teal);flex-shrink:0;}
+
+  .chat-main{flex:1;display:flex;flex-direction:column;background:var(--bg);}
+  .chat-top{background:var(--white);padding:12px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+  .chat-msgs{flex:1;padding:18px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;}
+  .msg{max-width:68%;}
+  .msg-in{align-self:flex-start;}
+  .msg-out{align-self:flex-end;}
+  .msg-bubble{padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.5;}
+  .msg-in .msg-bubble{background:var(--white);border:1px solid var(--border);color:var(--navy);border-radius:4px 14px 14px 14px;}
+  .msg-out .msg-bubble{background:var(--teal);color:#fff;border-radius:14px 14px 4px 14px;}
+  .msg-time{font-size:10px;color:var(--muted);margin-top:3px;padding:0 3px;}
+  .msg-out .msg-time{text-align:right;}
+  .chat-inp{background:var(--white);border-top:1px solid var(--border);padding:12px 16px;display:flex;gap:8px;align-items:center;}
+  .chat-inp input{flex:1;border:2px solid var(--border);border-radius:20px;padding:9px 16px;font-size:13px;outline:none;font-family:'Nunito',sans-serif;}
+  .chat-inp input:focus{border-color:var(--teal);}
+
+  /* ── SCHEDULE SLOTS ── */
+  .slots-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+  .slot{
+    padding:10px 8px;border-radius:9px;text-align:center;
+    font-size:12px;font-weight:700;
+    border:2px solid var(--border);cursor:pointer;transition:all .15s;
+  }
+  .slot:hover{border-color:var(--teal);background:var(--teal-pale);color:var(--teal-dark);}
+  .slot.booked{background:#FEF3C7;border-color:#FCD34D;color:#92400E;cursor:default;}
+  .slot.done{background:#D1FAE5;border-color:#6EE7B7;color:#065F46;cursor:default;}
+  .slot.available{border-color:var(--border);color:var(--muted);}
+
+  /* ── TIMELINE ── */
+  .tl{display:flex;flex-direction:column;gap:0;}
+  .tl-item{display:flex;gap:12px;padding-bottom:16px;position:relative;}
+  .tl-item::before{content:'';position:absolute;left:15px;top:30px;bottom:0;width:2px;background:var(--border);}
+  .tl-item:last-child::before{display:none;}
+  .tl-dot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;z-index:1;}
+  .tl-body{flex:1;}
+  .tl-title{font-size:13px;font-weight:800;color:var(--navy);}
+  .tl-meta{font-size:11px;color:var(--muted);margin-top:1px;}
+  .tl-card{background:var(--bg);border-radius:9px;padding:10px 12px;margin-top:7px;font-size:12.5px;color:var(--slate);border:1px solid var(--border);line-height:1.6;}
+
+  /* progress */
+  .prog{height:8px;background:var(--border);border-radius:99px;overflow:hidden;margin-top:6px;}
+  .prog-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),#2DD4BF);}
+
+  /* divider */
+  .div{height:1px;background:var(--border);margin:16px 0;}
+
+  /* ── PAGE HERO BANNER ── */
+  .page-banner{
+    background:linear-gradient(135deg,var(--navy) 0%,#0F4D4A 100%);
+    border-radius:16px;
+    padding:28px 32px;
+    margin-bottom:24px;
+    display:flex;align-items:center;justify-content:space-between;
+    position:relative;overflow:hidden;
+  }
+  .page-banner::before{content:'';position:absolute;top:-50px;right:-50px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.04);}
+  .page-banner h2{font-family:'Playfair Display',serif;font-size:22px;color:#fff;margin-bottom:4px;}
+  .page-banner p{font-size:13px;color:rgba(255,255,255,.6);}
+
+  /* avatar large */
+  .doc-ava-lg{width:56px;height:56px;border-radius:16px;background:var(--teal);color:#fff;font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:center;}
+
+  /* identitas pasien card */
+  .pasien-info{display:flex;flex-direction:column;gap:8px;font-size:13px;}
+  .pi-row{display:flex;gap:4px;}
+  .pi-key{color:var(--muted);min-width:130px;font-weight:600;}
+  .pi-val{font-weight:800;color:var(--navy);}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ══════════════════ SIDEBAR ══════════════════ -->
+<div class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-text">SMART<span>CLINIC</span></div>
+    <div class="sb-role">Portal Dokter</div>
+  </div>
+
+  <div class="sb-profile">
+    <div class="sb-ava">AF</div>
+    <div>
+      <div class="sb-name">dr. Ahmad Fauzi</div>
+      <div class="sb-spec">Sp.PD. – Penyakit Dalam</div>
+      <div class="sb-online">● Aktif bertugas</div>
+    </div>
+  </div>
+
+  <div class="sb-nav">
+    <div class="sb-section">Menu Utama</div>
+    <div class="sb-item active" onclick="show('dashboard')"><span class="ic">🏠</span>Dashboard</div>
+    <div class="sb-item" onclick="show('jadwal')"><span class="ic">📅</span>Jadwal Konsultasi</div>
+    <div class="sb-item" onclick="show('pasien')"><span class="ic">👥</span>Data Pasien<span class="sb-badge">3</span></div>
+    <div class="sb-item" onclick="show('antrian')"><span class="ic">🔢</span>Antrian Hari Ini</div>
+
+    <div class="sb-section">Konsultasi</div>
+    <div class="sb-item" onclick="show('chat')"><span class="ic">💬</span>Chat Online<span class="sb-badge">2</span></div>
+    <div class="sb-item" onclick="show('riwayat')"><span class="ic">📂</span>Riwayat Pasien</div>
+
+    <div class="sb-section">Akun</div>
+    <div class="sb-item" onclick="show('profil')"><span class="ic">👤</span>Profil Saya</div>
+  </div>
+
+  <div class="sb-bottom">
+    <div class="sb-logout"><span>🚪</span>Keluar</div>
+  </div>
+</div>
+
+<!-- ══════════════════ MAIN ══════════════════ -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <h3 id="tb-title">Dashboard</h3>
+      <p id="tb-sub">Senin, 10 Maret 2026</p>
+    </div>
+    <div class="topbar-right">
+      <div class="tb-btn">🔔<div class="tb-dot"></div></div>
+      <div class="tb-btn">⚙️</div>
+      <div class="tb-profile" onclick="show('profil')">
+        <div class="tb-ava">AF</div>
+        <div class="tb-name">dr. Ahmad F.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+
+  <!-- ═══════════════════════════════
+       PAGE 1: DASHBOARD
+  ════════════════════════════════ -->
+  <div class="page active" id="page-dashboard">
+
+    <!-- Banner -->
+    <div class="page-banner">
+      <div>
+        <h2>Selamat pagi, dr. Ahmad Fauzi 👋</h2>
+        <p>Anda memiliki <strong style="color:#2DD4BF;">5 pasien</strong> yang terdaftar hari ini · Semangat melayani!</p>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,.3);" onclick="show('jadwal')">📅 Lihat Jadwal</button>
+        <button class="btn btn-primary" onclick="show('antrian')">🔢 Pantau Antrian</button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-ic ic-teal">🧑‍⚕️</div>
+        <div>
+          <div class="stat-num">5</div>
+          <div class="stat-lbl">Pasien Hari Ini</div>
+          <div class="stat-delta up">▲ 2 dari kemarin</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-ic ic-blue">💬</div>
+        <div>
+          <div class="stat-num">2</div>
+          <div class="stat-lbl">Chat Aktif</div>
+          <div class="stat-delta" style="color:var(--warning);">● Menunggu respons</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-ic ic-green">✅</div>
+        <div>
+          <div class="stat-num">3</div>
+          <div class="stat-lbl">Selesai Dilayani</div>
+          <div class="stat-delta up">Hari ini</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-ic ic-amber">⏳</div>
+        <div>
+          <div class="stat-num">2</div>
+          <div class="stat-lbl">Menunggu Antrian</div>
+          <div class="stat-delta" style="color:var(--muted);">Estimasi 20 mnt</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="g2">
+      <!-- Antrian Hari Ini -->
+      <div class="card">
+        <div class="card-title">
+          🔢 Antrian Hari Ini
+          <button class="btn btn-sm btn-outline" onclick="show('antrian')">Lihat Semua</button>
+        </div>
+        <table class="tbl">
+          <thead><tr><th>No.</th><th>Pasien</th><th>Keluhan</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><span class="badge b-success">A-01</span></td>
+              <td><div style="font-weight:800;">Rina Dewi</div><div style="font-size:11px;color:var(--muted);">BPJS</div></td>
+              <td>Sakit kepala</td>
+              <td><span class="badge b-success">✅ Selesai</span></td>
+            </tr>
+            <tr>
+              <td><span class="badge b-warning">A-02</span></td>
+              <td><div style="font-weight:800;">Budi Santoso</div><div style="font-size:11px;color:var(--muted);">BPJS</div></td>
+              <td>Kontrol darah tinggi</td>
+              <td><span class="badge b-warning">📢 Dipanggil</span></td>
+            </tr>
+            <tr>
+              <td><span class="badge b-info">A-03</span></td>
+              <td><div style="font-weight:800;">Sari Wahyuni</div><div style="font-size:11px;color:var(--muted);">Umum</div></td>
+              <td>Nyeri dada ringan</td>
+              <td><span class="badge b-info">🕐 Menunggu</span></td>
+            </tr>
+            <tr>
+              <td><span class="badge b-info">A-04</span></td>
+              <td><div style="font-weight:800;">Doni Pratama</div><div style="font-size:11px;color:var(--muted);">Umum</div></td>
+              <td>Diabetes kontrol</td>
+              <td><span class="badge b-info">🕐 Menunggu</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Chat & Jadwal Online -->
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="card">
+          <div class="card-title">
+            💬 Chat Menunggu Respons
+            <button class="btn btn-sm btn-outline" onclick="show('chat')">Buka Chat</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--teal-pale);border-radius:10px;cursor:pointer;" onclick="show('chat')">
+              <div class="c-ava" style="background:#9333EA;">BS</div>
+              <div style="flex:1;">
+                <div style="font-size:13px;font-weight:800;color:var(--navy);">Budi Santoso</div>
+                <div style="font-size:11px;color:var(--muted);">Tekanan darah 145/92 mmHg...</div>
+              </div>
+              <div>
+                <div class="unread-dot"></div>
+                <div style="font-size:10px;color:var(--muted);margin-top:4px;">10:03</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--bg);border-radius:10px;cursor:pointer;" onclick="show('chat')">
+              <div class="c-ava" style="background:#0891B2;">SW</div>
+              <div style="flex:1;">
+                <div style="font-size:13px;font-weight:800;color:var(--navy);">Sari Wahyuni</div>
+                <div style="font-size:11px;color:var(--muted);">Dok, nyeri dadanya sudah agak...</div>
+              </div>
+              <div>
+                <div class="unread-dot"></div>
+                <div style="font-size:10px;color:var(--muted);margin-top:4px;">09:45</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">📊 Statistik Minggu Ini</div>
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                <span style="color:var(--muted);">Total Pasien Offline</span>
+                <strong>18</strong>
+              </div>
+              <div class="prog"><div class="prog-fill" style="width:72%;"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                <span style="color:var(--muted);">Total Pasien Online</span>
+                <strong>11</strong>
+              </div>
+              <div class="prog"><div class="prog-fill" style="width:44%;background:linear-gradient(90deg,var(--blue),#60A5FA);"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                <span style="color:var(--muted);">Rating Kepuasan</span>
+                <strong style="color:var(--success);">⭐ 4.8 / 5</strong>
+              </div>
+              <div class="prog"><div class="prog-fill" style="width:96%;background:linear-gradient(90deg,#10B981,#34D399);"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /dashboard -->
+
+
+  <!-- ═══════════════════════════════
+       PAGE 2: JADWAL KONSULTASI
+  ════════════════════════════════ -->
+  <div class="page" id="page-jadwal">
+
+    <div class="page-banner">
+      <div>
+        <h2>📅 Jadwal Konsultasi Saya</h2>
+        <p>Kelola jadwal praktik dan slot konsultasi online Anda</p>
+      </div>
+      <button class="btn btn-primary">+ Tambah Jadwal</button>
+    </div>
+
+    <div class="g2" style="margin-bottom:20px;">
+      <!-- Calendar view simplified -->
+      <div class="card">
+        <div class="card-title">Minggu Ini – Maret 2026</div>
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;margin-bottom:12px;">
+          <div style="font-size:11px;font-weight:800;color:var(--muted);">Sen</div>
+          <div style="font-size:11px;font-weight:800;color:var(--muted);">Sel</div>
+          <div style="font-size:11px;font-weight:800;color:var(--muted);">Rab</div>
+          <div style="font-size:11px;font-weight:800;color:var(--muted);">Kam</div>
+          <div style="font-size:11px;font-weight:800;color:var(--muted);">Jum</div>
+          <div style="font-size:11px;font-weight:800;color:var(--muted);">Sab</div>
+          <div style="font-size:11px;font-weight:800;color:var(--muted);">Min</div>
+          <!-- dates -->
+          <div style="padding:8px 4px;border-radius:8px;font-size:13px;font-weight:800;background:var(--teal);color:#fff;">10</div>
+          <div style="padding:8px 4px;border-radius:8px;font-size:13px;font-weight:700;color:var(--muted);">11</div>
+          <div style="padding:8px 4px;border-radius:8px;font-size:13px;font-weight:800;background:var(--teal-pale);color:var(--teal-dark);">12</div>
+          <div style="padding:8px 4px;border-radius:8px;font-size:13px;font-weight:700;color:var(--muted);">13</div>
+          <div style="padding:8px 4px;border-radius:8px;font-size:13px;font-weight:800;background:var(--teal-pale);color:var(--teal-dark);">14</div>
+          <div style="padding:8px 4px;border-radius:8px;font-size:13px;font-weight:700;color:var(--muted);">15</div>
+          <div style="padding:8px 4px;border-radius:8px;font-size:13px;font-weight:700;color:var(--muted);opacity:.4;">16</div>
+        </div>
+        <div class="div"></div>
+        <!-- Today's timeline -->
+        <div class="tl">
+          <div class="tl-item">
+            <div class="tl-dot ic-green" style="background:#D1FAE5;color:#065F46;">✓</div>
+            <div class="tl-body">
+              <div class="tl-title">Rina Dewi · Offline</div>
+              <div class="tl-meta">08:00 – 08:20 WIB · Selesai</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="background:var(--warning);color:#fff;font-size:10px;">NOW</div>
+            <div class="tl-body">
+              <div class="tl-title">Budi Santoso · Offline</div>
+              <div class="tl-meta">08:30 – 09:00 WIB · Sedang berlangsung</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="background:var(--border);color:var(--muted);">3</div>
+            <div class="tl-body">
+              <div class="tl-title">Sari Wahyuni · Offline</div>
+              <div class="tl-meta">09:00 – 09:30 WIB · Menunggu</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="background:var(--blue-pale);color:var(--blue);">💬</div>
+            <div class="tl-body">
+              <div class="tl-title">Doni Pratama · Online Chat</div>
+              <div class="tl-meta">10:00 – 10:30 WIB · Terjadwal</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="background:var(--blue-pale);color:var(--blue);">💬</div>
+            <div class="tl-body">
+              <div class="tl-title">Anisa Rahayu · Online Chat</div>
+              <div class="tl-meta">11:00 – 11:30 WIB · Terjadwal</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slot settings -->
+      <div class="card">
+        <div class="card-title">⚙️ Kelola Slot Konsultasi Online</div>
+        <p style="font-size:12.5px;color:var(--muted);margin-bottom:16px;">Pilih slot waktu yang Anda sediakan untuk konsultasi online hari ini (Senin, 10 Mar)</p>
+        <div class="slots-grid">
+          <div class="slot done">08:00 ✓</div>
+          <div class="slot done">08:30 ✓</div>
+          <div class="slot booked">09:00 🔒</div>
+          <div class="slot booked">09:30 🔒</div>
+          <div class="slot booked">10:00 🔒</div>
+          <div class="slot available" style="border-style:dashed;">10:30</div>
+          <div class="slot available" style="border-style:dashed;">11:00</div>
+          <div class="slot available" style="border-style:dashed;">11:30</div>
+          <div class="slot available" style="border-style:dashed;">12:00</div>
+          <div class="slot available" style="border-style:dashed;">13:00</div>
+          <div class="slot available" style="border-style:dashed;">13:30</div>
+          <div class="slot available" style="border-style:dashed;">14:00</div>
+        </div>
+        <div style="display:flex;gap:12px;font-size:11px;font-weight:700;margin-top:12px;flex-wrap:wrap;">
+          <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:3px;background:#D1FAE5;border:1px solid #6EE7B7;"></span> Selesai</span>
+          <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:3px;background:#FEF3C7;border:1px solid #FCD34D;"></span> Terboking</span>
+          <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:3px;border:2px dashed var(--border);"></span> Tersedia</span>
+        </div>
+        <div class="div"></div>
+        <div style="background:var(--bg);border-radius:10px;padding:14px;font-size:13px;">
+          <div style="font-weight:800;color:var(--navy);margin-bottom:8px;">📋 Jadwal Rutin Mingguan</div>
+          <div style="display:flex;flex-direction:column;gap:6px;color:var(--slate);">
+            <div style="display:flex;justify-content:space-between;"><span>Selasa & Kamis (Offline)</span><span style="font-weight:800;">10:00 – 16:00</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>Senin, Rabu, Jumat (Online)</span><span style="font-weight:800;">08:00 – 12:00</span></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button class="btn btn-primary" style="flex:1;">💾 Simpan Perubahan</button>
+          <button class="btn btn-outline">Atur Ulang</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /jadwal -->
+
+
+  <!-- ═══════════════════════════════
+       PAGE 3: DATA PASIEN
+  ════════════════════════════════ -->
+  <div class="page" id="page-pasien">
+
+    <div class="page-banner">
+      <div>
+        <h2>👥 Data Pasien</h2>
+        <p>Lihat identitas, riwayat, dan rekam medis pasien Anda</p>
+      </div>
+    </div>
+
+    <div class="g2">
+      <!-- Pasien list -->
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div style="padding:18px 20px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+          <div style="font-size:14px;font-weight:800;color:var(--navy);">Daftar Pasien Saya</div>
+          <input placeholder="🔍 Cari pasien..." style="border:2px solid var(--border);border-radius:8px;padding:7px 12px;font-size:12px;font-family:'Nunito',sans-serif;outline:none;" onfocus="this.style.borderColor='var(--teal)'" onblur="this.style.borderColor='var(--border)'">
+        </div>
+        <table class="tbl">
+          <thead><tr><th>Pasien</th><th>Terakhir</th><th>Jenis</th><th></th></tr></thead>
+          <tbody>
+            <tr onclick="selectPasien('Budi Santoso','BS','Laki-laki','38 thn','BPJS','Hipertensi Tahap 1','Amlodipine 5mg')" style="cursor:pointer;">
+              <td><div style="display:flex;align-items:center;gap:8px;"><div class="c-ava" style="width:34px;height:34px;font-size:11px;background:#9333EA;">BS</div><div><div style="font-weight:800;">Budi Santoso</div><div style="font-size:11px;color:var(--muted);">L · 38 thn</div></div></div></td>
+              <td><div style="font-size:12px;">22 Feb 2026</div></td>
+              <td><span class="badge b-teal">BPJS</span></td>
+              <td><button class="btn btn-sm btn-primary">Lihat</button></td>
+            </tr>
+            <tr onclick="selectPasien('Sari Wahyuni','SW','Perempuan','29 thn','Umum','Nyeri Dada – Observasi','Omeprazole 20mg')" style="cursor:pointer;">
+              <td><div style="display:flex;align-items:center;gap:8px;"><div class="c-ava" style="width:34px;height:34px;font-size:11px;background:#0891B2;">SW</div><div><div style="font-weight:800;">Sari Wahyuni</div><div style="font-size:11px;color:var(--muted);">P · 29 thn</div></div></div></td>
+              <td><div style="font-size:12px;">10 Mar 2026</div></td>
+              <td><span class="badge b-info">Umum</span></td>
+              <td><button class="btn btn-sm btn-primary">Lihat</button></td>
+            </tr>
+            <tr onclick="selectPasien('Doni Pratama','DP','Laki-laki','52 thn','BPJS','Diabetes Mellitus Tipe 2','Metformin 500mg')" style="cursor:pointer;">
+              <td><div style="display:flex;align-items:center;gap:8px;"><div class="c-ava" style="width:34px;height:34px;font-size:11px;background:#DC2626;">DP</div><div><div style="font-weight:800;">Doni Pratama</div><div style="font-size:11px;color:var(--muted);">L · 52 thn</div></div></div></td>
+              <td><div style="font-size:12px;">10 Mar 2026</div></td>
+              <td><span class="badge b-teal">BPJS</span></td>
+              <td><button class="btn btn-sm btn-primary">Lihat</button></td>
+            </tr>
+            <tr onclick="selectPasien('Rina Dewi','RD','Perempuan','45 thn','Umum','Tension Headache','Paracetamol 500mg')" style="cursor:pointer;">
+              <td><div style="display:flex;align-items:center;gap:8px;"><div class="c-ava" style="width:34px;height:34px;font-size:11px;background:#0D9488;">RD</div><div><div style="font-weight:800;">Rina Dewi</div><div style="font-size:11px;color:var(--muted);">P · 45 thn</div></div></div></td>
+              <td><div style="font-size:12px;">10 Mar 2026</div></td>
+              <td><span class="badge b-info">Umum</span></td>
+              <td><button class="btn btn-sm btn-primary">Lihat</button></td>
+            </tr>
+            <tr onclick="selectPasien('Anisa Rahayu','AR','Perempuan','33 thn','BPJS','Gastritis Kronik','Antasida 3x1')" style="cursor:pointer;">
+              <td><div style="display:flex;align-items:center;gap:8px;"><div class="c-ava" style="width:34px;height:34px;font-size:11px;background:#B45309;">AR</div><div><div style="font-weight:800;">Anisa Rahayu</div><div style="font-size:11px;color:var(--muted);">P · 33 thn</div></div></div></td>
+              <td><div style="font-size:12px;">05 Mar 2026</div></td>
+              <td><span class="badge b-teal">BPJS</span></td>
+              <td><button class="btn btn-sm btn-primary">Lihat</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Detail panel -->
+      <div id="pasien-detail">
+        <div class="card" style="text-align:center;padding:48px 20px;">
+          <div style="font-size:48px;margin-bottom:12px;">👆</div>
+          <div style="font-size:15px;font-weight:800;color:var(--navy);">Pilih pasien</div>
+          <div style="font-size:13px;color:var(--muted);margin-top:6px;">Klik salah satu baris pasien untuk melihat detail identitas dan riwayat konsultasinya</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /pasien -->
+
+
+  <!-- ═══════════════════════════════
+       PAGE 4: ANTRIAN HARI INI
+  ════════════════════════════════ -->
+  <div class="page" id="page-antrian">
+
+    <div class="page-banner">
+      <div>
+        <h2>🔢 Antrian Hari Ini</h2>
+        <p>Kelola dan pantau antrian pasien yang datang ke klinik</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;background:rgba(74,222,128,.15);border:1px solid rgba(74,222,128,.3);border-radius:10px;padding:8px 16px;">
+        <span style="width:8px;height:8px;border-radius:50%;background:#4ADE80;display:inline-block;animation:blink 1.2s infinite;"></span>
+        <span style="color:#fff;font-size:13px;font-weight:700;">Live</span>
+      </div>
+    </div>
+    <style>@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}</style>
+
+    <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px;">
+      <div class="stat-card"><div class="stat-ic ic-teal">📋</div><div><div class="stat-num">5</div><div class="stat-lbl">Total Antrian</div></div></div>
+      <div class="stat-card"><div class="stat-ic ic-green">✅</div><div><div class="stat-num">3</div><div class="stat-lbl">Sudah Dilayani</div></div></div>
+      <div class="stat-card"><div class="stat-ic ic-amber">⏳</div><div><div class="stat-num">2</div><div class="stat-lbl">Menunggu</div></div></div>
+      <div class="stat-card"><div class="stat-ic" style="background:#FEE2E2;">⏱️</div><div><div class="stat-num">~12</div><div class="stat-lbl">Menit / Pasien</div></div></div>
+    </div>
+
+    <div class="g2">
+      <!-- Current calling -->
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="card" style="background:linear-gradient(135deg,var(--navy),#0F4D4A);border:none;padding:28px;">
+          <div style="font-size:11px;font-weight:800;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">⏰ Sedang Dipanggil</div>
+          <div style="font-family:'Playfair Display',serif;font-size:72px;color:#2DD4BF;line-height:1;">A-02</div>
+          <div style="font-size:13px;color:rgba(255,255,255,.65);margin-top:4px;">Budi Santoso · Kontrol darah tinggi</div>
+          <div class="div" style="background:rgba(255,255,255,.1);"></div>
+          <div style="display:flex;gap:10px;">
+            <button class="btn btn-primary" style="flex:1;" onclick="alert('Pasien selesai dilayani')">✅ Selesai</button>
+            <button class="btn" style="background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);flex:1;">⏭️ Panggil Berikutnya</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">📊 Progress Antrian</div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
+            <span style="color:var(--muted);">3 dari 5 dilayani</span>
+            <span style="font-weight:800;color:var(--teal);">60%</span>
+          </div>
+          <div class="prog"><div class="prog-fill" style="width:60%;"></div></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;font-size:12.5px;">
+            <div style="background:var(--bg);padding:10px;border-radius:8px;"><div style="color:var(--muted);">Estimasi Selesai</div><div style="font-weight:800;font-size:15px;color:var(--navy);margin-top:2px;">~10:30 WIB</div></div>
+            <div style="background:var(--bg);padding:10px;border-radius:8px;"><div style="color:var(--muted);">Rata-rata Waktu</div><div style="font-weight:800;font-size:15px;color:var(--navy);margin-top:2px;">12 menit</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Antrian list -->
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div style="padding:16px 20px;border-bottom:1px solid var(--border);font-size:14px;font-weight:800;color:var(--navy);">📋 Daftar Antrian</div>
+        <table class="tbl">
+          <thead><tr><th>No.</th><th>Pasien</th><th>Keluhan</th><th>Bayar</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge b-success">A-01</span></td><td><div style="font-weight:800;">Rina Dewi</div></td><td>Sakit kepala</td><td><span class="badge b-info">Umum</span></td><td><span class="badge b-success">✅ Selesai</span></td><td><button class="btn btn-sm btn-outline" onclick="show('riwayat')">Rekam</button></td></tr>
+            <tr style="background:#FFFBEB;"><td><span class="badge b-warning">A-02</span></td><td><div style="font-weight:800;color:var(--teal);">Budi Santoso</div></td><td>Kontrol darah tinggi</td><td><span class="badge b-teal">BPJS</span></td><td><span class="badge b-warning">📢 Dipanggil</span></td><td><button class="btn btn-sm btn-primary" onclick="show('pasien')">Detail</button></td></tr>
+            <tr><td><span class="badge b-info">A-03</span></td><td><div style="font-weight:800;">Sari Wahyuni</div></td><td>Nyeri dada</td><td><span class="badge b-info">Umum</span></td><td><span class="badge b-info">🕐 Menunggu</span></td><td><button class="btn btn-sm btn-outline">Panggil</button></td></tr>
+            <tr><td><span class="badge b-info">A-04</span></td><td><div style="font-weight:800;">Doni Pratama</div></td><td>Diabetes kontrol</td><td><span class="badge b-teal">BPJS</span></td><td><span class="badge b-info">🕐 Menunggu</span></td><td><button class="btn btn-sm btn-outline">Panggil</button></td></tr>
+            <tr><td><span class="badge b-muted">A-05</span></td><td><div style="font-weight:800;">Anisa Rahayu</div></td><td>Maag kambuh</td><td><span class="badge b-teal">BPJS</span></td><td><span class="badge b-muted">🕐 Menunggu</span></td><td><button class="btn btn-sm btn-outline">Panggil</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /antrian -->
+
+
+  <!-- ═══════════════════════════════
+       PAGE 5: CHAT ONLINE
+  ════════════════════════════════ -->
+  <div class="page" id="page-chat">
+
+    <div class="page-banner" style="margin-bottom:20px;">
+      <div><h2>💬 Konsultasi Online</h2><p>Jawab pertanyaan pasien yang sedang dalam sesi konsultasi chat</p></div>
+    </div>
+
+    <div class="chat-shell">
+      <!-- Contact list -->
+      <div class="chat-list">
+        <div class="chat-list-head">
+          <h4>Pasien Aktif</h4>
+          <p style="font-size:11px;color:var(--muted);margin-top:2px;">2 sesi menunggu</p>
+        </div>
+        <div class="chat-contact active">
+          <div class="c-ava" style="background:#9333EA;">BS</div>
+          <div style="flex:1;overflow:hidden;">
+            <div class="c-name">Budi Santoso</div>
+            <div class="c-preview">Terakhir diukur 145/92 mmHg...</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="unread-dot" style="margin-left:auto;"></div>
+            <div class="c-time" style="margin-top:4px;">10:03</div>
+          </div>
+        </div>
+        <div class="chat-contact">
+          <div class="c-ava" style="background:#0891B2;">SW</div>
+          <div style="flex:1;overflow:hidden;">
+            <div class="c-name">Sari Wahyuni</div>
+            <div class="c-preview">Dok, nyeri dadanya sudah agak mendingan...</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="unread-dot" style="margin-left:auto;"></div>
+            <div class="c-time" style="margin-top:4px;">09:45</div>
+          </div>
+        </div>
+        <div class="chat-contact" style="opacity:.5;">
+          <div class="c-ava" style="background:#DC2626;">DP</div>
+          <div style="flex:1;overflow:hidden;">
+            <div class="c-name">Doni Pratama</div>
+            <div class="c-preview">Terima kasih, Dok 🙏</div>
+          </div>
+          <div class="c-time">09:10</div>
+        </div>
+        <div style="padding:10px 16px;background:var(--bg);flex:1;">
+          <div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">Terjadwal Berikutnya</div>
+          <div class="chat-contact" style="padding:10px 0;border:none;">
+            <div class="c-ava" style="background:#B45309;width:34px;height:34px;font-size:11px;">AR</div>
+            <div><div class="c-name">Anisa Rahayu</div><div style="font-size:11px;color:var(--muted);">11:00 WIB – Terjadwal</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat area -->
+      <div class="chat-main">
+        <div class="chat-top">
+          <div class="c-ava" style="background:#9333EA;">BS</div>
+          <div style="flex:1;">
+            <div style="font-size:14px;font-weight:800;color:var(--navy);">Budi Santoso</div>
+            <div style="font-size:11px;color:var(--success);">🟢 Online · Sesi aktif 10:00–10:30</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <!-- Patient quick info -->
+            <div style="background:var(--bg);border-radius:8px;padding:6px 12px;font-size:11px;color:var(--slate);">
+              <span style="font-weight:800;">L · 38 thn · BPJS</span> · Hipertensi Thn.1
+            </div>
+            <div style="background:var(--teal-pale);color:var(--teal-dark);padding:6px 14px;border-radius:8px;font-size:13px;font-weight:800;">⏱️ 24:17</div>
+            <button class="btn btn-sm btn-danger">Akhiri</button>
+          </div>
+        </div>
+
+        <div class="chat-msgs">
+          <div style="text-align:center;font-size:11px;color:var(--muted);background:var(--border);padding:4px 14px;border-radius:99px;margin:0 auto;">Sesi dimulai · 10:00 WIB</div>
+
+          <!-- pasien -->
+          <div class="msg msg-in">
+            <div style="display:flex;align-items:center;gap:5px;margin-bottom:3px;">
+              <div class="c-ava" style="width:22px;height:22px;font-size:8px;background:#9333EA;">BS</div>
+              <span style="font-size:10px;font-weight:800;color:var(--navy);">Budi Santoso</span>
+            </div>
+            <div class="msg-bubble">Selamat pagi, Dokter. Saya ingin kontrol tekanan darah. Belakangan ini sering pusing dan leher terasa kaku.</div>
+            <div class="msg-time">10:01</div>
+          </div>
+
+          <!-- dokter (out = kanan) -->
+          <div class="msg msg-out">
+            <div class="msg-bubble">Selamat pagi, Bapak Budi. Berapa tekanan darah terakhir yang Bapak ukur? Apakah sudah ada pengukuran mandiri di rumah?</div>
+            <div class="msg-time">10:02 · Terkirim ✓✓</div>
+          </div>
+
+          <div class="msg msg-in">
+            <div style="display:flex;align-items:center;gap:5px;margin-bottom:3px;">
+              <div class="c-ava" style="width:22px;height:22px;font-size:8px;background:#9333EA;">BS</div>
+              <span style="font-size:10px;font-weight:800;color:var(--navy);">Budi Santoso</span>
+            </div>
+            <div class="msg-bubble">Terakhir kemarin: <strong>145/92 mmHg</strong>. Saya punya tensimeter digital di rumah, Dok.</div>
+            <div class="msg-time">10:03</div>
+          </div>
+
+          <div class="msg msg-out">
+            <div class="msg-bubble">
+              Nilai 145/92 masuk kategori <strong>Hipertensi Tahap 1</strong>. Saya perlu tanyakan beberapa hal:<br><br>
+              1. Apakah Bapak sedang konsumsi obat antihipertensi sebelumnya?<br>
+              2. Pola makan — sering makanan asin?<br>
+              3. Ada riwayat penyakit jantung atau ginjal di keluarga?
+            </div>
+            <div class="msg-time">10:04 · Terkirim ✓✓</div>
+          </div>
+
+          <!-- pasien sedang mengetik -->
+          <div class="msg msg-in" style="opacity:.6;">
+            <div class="msg-bubble" style="display:flex;gap:4px;align-items:center;padding:12px 16px;">
+              <span style="width:7px;height:7px;border-radius:50%;background:var(--muted);animation:blink .9s infinite;"></span>
+              <span style="width:7px;height:7px;border-radius:50%;background:var(--muted);animation:blink .9s .2s infinite;"></span>
+              <span style="width:7px;height:7px;border-radius:50%;background:var(--muted);animation:blink .9s .4s infinite;"></span>
+            </div>
+            <div class="msg-time">Budi sedang mengetik...</div>
+          </div>
+        </div>
+
+        <!-- Quick reply + input -->
+        <div style="background:var(--white);border-top:1px solid var(--border);padding:10px 16px 6px;">
+          <div style="font-size:11px;font-weight:800;color:var(--muted);margin-bottom:6px;">⚡ Balasan Cepat:</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+            <span style="background:var(--bg);border:1px solid var(--border);border-radius:99px;padding:4px 12px;font-size:11px;font-weight:700;cursor:pointer;color:var(--slate);">Baik, terima kasih</span>
+            <span style="background:var(--bg);border:1px solid var(--border);border-radius:99px;padding:4px 12px;font-size:11px;font-weight:700;cursor:pointer;color:var(--slate);">Segera ke IGD jika...</span>
+            <span style="background:var(--bg);border:1px solid var(--border);border-radius:99px;padding:4px 12px;font-size:11px;font-weight:700;cursor:pointer;color:var(--slate);">Saya akan kirimkan resep</span>
+          </div>
+        </div>
+        <div class="chat-inp" style="padding-top:6px;">
+          <button style="background:none;border:none;font-size:18px;cursor:pointer;color:var(--muted);">📎</button>
+          <input placeholder="Tulis balasan untuk pasien...">
+          <button class="btn btn-primary btn-sm">Kirim ➤</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /chat -->
+
+
+  <!-- ═══════════════════════════════
+       PAGE 6: RIWAYAT PASIEN
+  ════════════════════════════════ -->
+  <div class="page" id="page-riwayat">
+
+    <div class="page-banner">
+      <div><h2>📂 Riwayat Konsultasi Pasien</h2><p>Rekam medis dan catatan konsultasi yang telah Anda tangani</p></div>
+      <button class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,.3);">📥 Ekspor Data</button>
+    </div>
+
+    <!-- Filter -->
+    <div class="card card-sm" style="margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <select class="form-control" style="width:160px;padding:8px 12px;font-size:12px;">
+        <option>Semua Jenis</option><option>Offline</option><option>Online</option>
+      </select>
+      <select class="form-control" style="width:160px;padding:8px 12px;font-size:12px;">
+        <option>3 Bulan Terakhir</option><option>6 Bulan</option><option>1 Tahun</option>
+      </select>
+      <input class="form-control" placeholder="🔍 Cari nama pasien / diagnosis..." style="flex:1;min-width:200px;padding:8px 12px;font-size:12px;">
+    </div>
+
+    <div class="card" style="padding:0;overflow:hidden;">
+      <table class="tbl">
+        <thead><tr><th>Tanggal</th><th>Pasien</th><th>Jenis</th><th>Diagnosis</th><th>Bayar</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          <tr>
+            <td><div style="font-weight:800;">10 Mar 2026</div><div style="font-size:10px;color:var(--muted);">09:00</div></td>
+            <td><div style="display:flex;align-items:center;gap:7px;"><div class="c-ava" style="width:30px;height:30px;font-size:10px;background:#9333EA;">BS</div><div style="font-weight:800;">Budi Santoso</div></div></td>
+            <td><span class="badge b-teal">🏥 Offline</span></td>
+            <td>Hipertensi Tahap 1</td>
+            <td><span class="badge b-success">BPJS</span></td>
+            <td><span class="badge b-warning">⏳ Berlangsung</span></td>
+            <td><button class="btn btn-sm btn-outline" onclick="show('antrian')">Buka</button></td>
+          </tr>
+          <tr>
+            <td><div style="font-weight:800;">22 Feb 2026</div><div style="font-size:10px;color:var(--muted);">14:00</div></td>
+            <td><div style="display:flex;align-items:center;gap:7px;"><div class="c-ava" style="width:30px;height:30px;font-size:10px;background:#DC2626;">DP</div><div style="font-weight:800;">Doni Pratama</div></div></td>
+            <td><span class="badge b-info">💬 Online</span></td>
+            <td>Diabetes Mellitus Tipe 2</td>
+            <td><span class="badge b-teal">BPJS</span></td>
+            <td><span class="badge b-success">✅ Selesai</span></td>
+            <td><button class="btn btn-sm btn-outline" onclick="toggleDetail('dr1')">Detail ▾</button></td>
+          </tr>
+          <tr id="dr1" style="display:none;background:#F8FAFC;">
+            <td colspan="7" style="padding:16px 20px;">
+              <div class="g2" style="gap:16px;">
+                <div>
+                  <div style="font-size:12px;font-weight:800;color:var(--navy);margin-bottom:8px;">📋 Catatan Konsultasi</div>
+                  <div style="font-size:12.5px;color:var(--slate);line-height:1.7;background:var(--bg);padding:10px 12px;border-radius:8px;border-left:3px solid var(--teal);">
+                    <strong>Keluhan:</strong> Kontrol gula darah, lemas, sering BAK malam hari<br>
+                    <strong>Tindakan:</strong> Edukasi diet rendah karbohidrat, olahraga 30 mnt/hari<br>
+                    <strong>Tindak lanjut:</strong> Kontrol ulang 1 bulan
+                  </div>
+                </div>
+                <div>
+                  <div style="font-size:12px;font-weight:800;color:var(--navy);margin-bottom:8px;">💊 Resep yang Diberikan</div>
+                  <div style="background:var(--white);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:12.5px;color:var(--slate);line-height:1.8;">
+                    1. Metformin 500mg – 2x1 setelah makan<br>
+                    2. Vitamin B12 – 1x1 malam hari
+                  </div>
+                  <div style="display:flex;gap:8px;margin-top:10px;">
+                    <button class="btn btn-sm btn-primary">📋 Lihat Lengkap</button>
+                    <button class="btn btn-sm btn-outline">📥 Cetak Resep</button>
+                  </div>
+                </div>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td><div style="font-weight:800;">10 Mar 2026</div><div style="font-size:10px;color:var(--muted);">08:00</div></td>
+            <td><div style="display:flex;align-items:center;gap:7px;"><div class="c-ava" style="width:30px;height:30px;font-size:10px;background:#0D9488;">RD</div><div style="font-weight:800;">Rina Dewi</div></div></td>
+            <td><span class="badge b-teal">🏥 Offline</span></td>
+            <td>Tension Headache</td>
+            <td><span class="badge b-info">Umum</span></td>
+            <td><span class="badge b-success">✅ Selesai</span></td>
+            <td><button class="btn btn-sm btn-outline" onclick="toggleDetail('dr2')">Detail ▾</button></td>
+          </tr>
+          <tr id="dr2" style="display:none;background:#F8FAFC;">
+            <td colspan="7" style="padding:16px 20px;">
+              <div class="g2" style="gap:16px;">
+                <div>
+                  <div style="font-size:12px;font-weight:800;color:var(--navy);margin-bottom:8px;">📋 Catatan Konsultasi</div>
+                  <div style="font-size:12.5px;color:var(--slate);line-height:1.7;background:var(--bg);padding:10px 12px;border-radius:8px;border-left:3px solid var(--teal);">
+                    <strong>Keluhan:</strong> Sakit kepala berdenyut sejak 2 hari<br>
+                    <strong>Tindakan:</strong> Pemberian analgesik, istirahat cukup<br>
+                    <strong>Tindak lanjut:</strong> Kembali jika tidak membaik dalam 3 hari
+                  </div>
+                </div>
+                <div>
+                  <div style="font-size:12px;font-weight:800;color:var(--navy);margin-bottom:8px;">💊 Resep yang Diberikan</div>
+                  <div style="background:var(--white);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:12.5px;color:var(--slate);line-height:1.8;">
+                    1. Paracetamol 500mg – 3x1 bila nyeri<br>
+                    2. Ibuprofen 400mg – 2x1 setelah makan
+                  </div>
+                  <div style="display:flex;gap:8px;margin-top:10px;">
+                    <button class="btn btn-sm btn-primary">📋 Lihat Lengkap</button>
+                    <button class="btn btn-sm btn-outline">📥 Cetak Resep</button>
+                  </div>
+                </div>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div><!-- /riwayat -->
+
+
+  <!-- ═══════════════════════════════
+       PAGE 7: PROFIL DOKTER
+  ════════════════════════════════ -->
+  <div class="page" id="page-profil">
+
+    <div class="page-banner">
+      <div><h2>👤 Profil Dokter</h2><p>Kelola informasi dan jadwal praktik Anda</p></div>
+      <button class="btn btn-primary">✏️ Edit Profil</button>
+    </div>
+
+    <div class="g2">
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <!-- Profile card -->
+        <div class="card" style="text-align:center;padding:32px 24px;">
+          <div style="width:80px;height:80px;border-radius:24px;background:var(--teal);color:#fff;font-size:28px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;">AF</div>
+          <div style="font-family:'Playfair Display',serif;font-size:20px;color:var(--navy);">dr. Ahmad Fauzi, Sp.PD.</div>
+          <div style="font-size:13px;color:var(--teal);font-weight:700;margin-top:4px;">Spesialis Penyakit Dalam</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;">SIP: 1234/IDI/2020 · STR: 5678/KKI/2022</div>
+          <div class="div"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;font-size:12px;">
+            <div style="background:var(--bg);padding:10px;border-radius:10px;"><div style="font-size:20px;font-weight:900;color:var(--navy);">142</div><div style="color:var(--muted);">Total Pasien</div></div>
+            <div style="background:var(--bg);padding:10px;border-radius:10px;"><div style="font-size:20px;font-weight:900;color:var(--navy);">4.8</div><div style="color:var(--muted);">Rating</div></div>
+            <div style="background:var(--bg);padding:10px;border-radius:10px;"><div style="font-size:20px;font-weight:900;color:var(--navy);">6 thn</div><div style="color:var(--muted);">Pengalaman</div></div>
+          </div>
+        </div>
+
+        <!-- Jadwal rutin -->
+        <div class="card">
+          <div class="card-title">📅 Jadwal Praktik Rutin</div>
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--bg);border-radius:9px;">
+              <div><div style="font-weight:800;">Senin, Rabu, Jumat</div><div style="font-size:11px;color:var(--muted);">Konsultasi Online (Chat)</div></div>
+              <span class="badge b-info">08:00–12:00</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--bg);border-radius:9px;">
+              <div><div style="font-weight:800;">Selasa & Kamis</div><div style="font-size:11px;color:var(--muted);">Konsultasi Offline (Klinik)</div></div>
+              <span class="badge b-teal">10:00–16:00</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--bg);border-radius:9px;opacity:.5;">
+              <div><div style="font-weight:800;">Sabtu & Minggu</div><div style="font-size:11px;color:var(--muted);">Libur</div></div>
+              <span class="badge b-muted">Tutup</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Edit form -->
+      <div class="card">
+        <div class="card-title">✏️ Edit Informasi Profil</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Nama Depan</label>
+            <input class="form-control" value="Ahmad">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nama Belakang</label>
+            <input class="form-control" value="Fauzi">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Gelar & Spesialisasi</label>
+          <input class="form-control" value="dr. Ahmad Fauzi, Sp.PD.">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Nomor SIP</label>
+            <input class="form-control" value="1234/IDI/2020">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nomor STR</label>
+            <input class="form-control" value="5678/KKI/2022">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-control" type="email" value="ahmad.fauzi@smartclinic.id">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nomor HP</label>
+          <input class="form-control" value="+62 812 3456 7890">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Bio Singkat</label>
+          <textarea class="form-control" rows="3" style="resize:none;">Dokter spesialis penyakit dalam dengan pengalaman 6 tahun. Fokus pada penanganan hipertensi, diabetes, dan penyakit ginjal kronik.</textarea>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:4px;">
+          <button class="btn btn-primary" style="flex:1;">💾 Simpan Perubahan</button>
+          <button class="btn btn-outline">Batalkan</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /profil -->
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- Page indicator -->
+<div style="position:fixed;bottom:20px;right:20px;background:var(--white);border-radius:10px;box-shadow:0 4px 20px rgba(13,148,136,.2);border:1px solid var(--border);padding:8px 14px;font-size:11px;font-weight:800;color:var(--muted);z-index:999;">
+  Portal: <strong id="pi" style="color:var(--teal);">Dashboard</strong>
+</div>
+
+<script>
+const titles = {
+  dashboard:  ['Dashboard','Ringkasan aktivitas hari ini'],
+  jadwal:     ['Jadwal Konsultasi','Kelola slot dan jadwal praktik'],
+  pasien:     ['Data Pasien','Identitas & rekam medis pasien'],
+  antrian:    ['Antrian Hari Ini','Kelola antrian pasien yang datang'],
+  chat:       ['Konsultasi Online','Jawab chat pasien aktif'],
+  riwayat:    ['Riwayat Pasien','Rekam medis & catatan konsultasi'],
+  profil:     ['Profil Saya','Informasi & jadwal praktik dokter'],
+};
+
+function show(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  event && event.currentTarget && event.currentTarget.classList.add('active');
+  const t = titles[name];
+  if(t){
+    document.getElementById('tb-title').textContent = t[0];
+    document.getElementById('tb-sub').textContent = t[1];
+    document.getElementById('pi').textContent = t[0];
+  }
+  window.scrollTo(0,0);
+}
+
+function selectPasien(nama, init, jk, umur, bayar, diag, resep){
+  document.getElementById('pasien-detail').innerHTML = `
+    <div class="card" style="margin-bottom:14px;">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
+        <div class="doc-ava-lg">${init}</div>
+        <div>
+          <div style="font-size:18px;font-weight:800;color:var(--navy);font-family:'Playfair Display',serif;">${nama}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:3px;">${jk} · ${umur} · <span class="badge b-teal">${bayar}</span></div>
+        </div>
+      </div>
+      <div class="div"></div>
+      <div class="card-title" style="margin-bottom:10px;">📋 Identitas Pasien</div>
+      <div class="pasien-info">
+        <div class="pi-row"><span class="pi-key">Jenis Kelamin</span><span class="pi-val">${jk}</span></div>
+        <div class="pi-row"><span class="pi-key">Umur</span><span class="pi-val">${umur}</span></div>
+        <div class="pi-row"><span class="pi-key">Pembayaran</span><span class="pi-val">${bayar}</span></div>
+        <div class="pi-row"><span class="pi-key">Diagnosis Terakhir</span><span class="pi-val">${diag}</span></div>
+        <div class="pi-row"><span class="pi-key">Resep Terakhir</span><span class="pi-val">${resep}</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">🔁 Riwayat Kunjungan</div>
+      <div class="tl">
+        <div class="tl-item">
+          <div class="tl-dot" style="background:var(--teal-pale);color:var(--teal);">💬</div>
+          <div class="tl-body">
+            <div class="tl-title">Konsultasi Online · dr. Ahmad Fauzi</div>
+            <div class="tl-meta">10 Mar 2026 · 10:00 WIB</div>
+            <div class="tl-card">Keluhan: ${diag} · Kontrol rutin</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="background:var(--teal-pale);color:var(--teal);">🏥</div>
+          <div class="tl-body">
+            <div class="tl-title">Konsultasi Offline · dr. Ahmad Fauzi</div>
+            <div class="tl-meta">22 Feb 2026 · 14:00 WIB</div>
+            <div class="tl-card">${diag} · Resep: ${resep}</div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:4px;">
+        <button class="btn btn-primary btn-sm" onclick="show('chat')">💬 Buka Chat</button>
+        <button class="btn btn-outline btn-sm" onclick="show('riwayat')">📂 Semua Riwayat</button>
+      </div>
+    </div>`;
+}
+
+function toggleDetail(id){
+  const r = document.getElementById(id);
+  r.style.display = r.style.display==='none'?'table-row':'none';
+}
+</script>
+</body>
+</html>
